@@ -279,6 +279,15 @@ in
     };
   };
 
+  # pnpm global config (pnpm reads $XDG_CONFIG_HOME/pnpm/config.yaml).
+  # One content-addressable store for every project, plus the global virtual
+  # store so each project's node_modules is just symlinks into
+  # <storeDir>/links — worktrees and clones share installed packages.
+  xdg.configFile."pnpm/config.yaml".text = ''
+    storeDir: ${config.xdg.dataHome}/pnpm/store
+    virtualStoreType: global
+  '';
+
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
