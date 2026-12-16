@@ -176,6 +176,11 @@ in
           info_plist_exts = ["resources/Info.plist.extra"]
           TOML
         '';
+        # 0.12 also builds a .dmg by default, which needs hdiutil (absent in
+        # the sandbox); only the .app is installed anyway.
+        postBuild = ''
+          cargo bundle --release -p notifykit --format osx
+        '';
       }))
     ])
     ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
