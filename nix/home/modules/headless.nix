@@ -161,7 +161,22 @@ in
       additional-nix-packages.lintel
     ]
     ++ (lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-      additional-nix-packages.notifykit
+      # cargo-bundle >= 0.12 rejects notifykit 0.1.2's flat `osx_*` bundle
+      # keys; they now live in a `[package.metadata.bundle.osx]` sub-table.
+      # Drop this override once notifykit / additional-nix-packages ship it.
+      (additional-nix-packages.notifykit.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace crates/notifykit/Cargo.toml \
+            --replace-fail 'osx_minimum_system_version = "10.15"' "" \
+            --replace-fail 'osx_info_plist_exts = ["resources/Info.plist.extra"]' ""
+          cat >> crates/notifykit/Cargo.toml <<'TOML'
+
+          [package.metadata.bundle.osx]
+          minimum_system_version = "10.15"
+          info_plist_exts = ["resources/Info.plist.extra"]
+          TOML
+        '';
+      }))
     ])
     ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       bubblewrap
