@@ -44,12 +44,6 @@ in
     "rift"
   ];
 
-  # Mac App Store apps, installed with mas. Needs an App Store sign-in; removing an
-  # entry here does not uninstall the app.
-  masApps = {
-    Amphetamine = 937984704;
-  };
-
   casks = [
     "arc"
     "beeper"
